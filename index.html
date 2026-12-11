@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Bus Arrival Predictor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Campus bus arrival predictor</h1>
+  <p class="sub">Students report how late the bus was. The app learns from every report and predicts the next arrival.</p>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="board" aria-live="polite" aria-label="Predicted arrival">
+    <p class="label">Your bus is predicted at your stop at</p>
+    <p class="time" id="predTime">--:--</p>
+    <div class="row">
+      <span>Scheduled <strong id="schedOut">--:--</strong></span>
+      <span id="delayOut" class="badge">--</span>
+      <span>Recent range <strong id="rangeOut">--</strong></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span>Leave home by <strong id="leaveOut">--:--</strong></span>
+      <span>Based on <strong id="countOut">0</strong> reports</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Your trip</h2>
+    <div class="fields">
+      <div>
+        <label for="route">Route</label>
+        <select id="route"></select>
+      </div>
+      <div>
+        <label for="walk">Minutes to walk to the stop</label>
+        <input type="number" id="walk" min="0" max="120" value="20">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Ask the bus chatbot</h2>
+    <div class="chat" id="chat" role="log" aria-live="polite">
+      <div class="msg bot">Hi! Ask me when your bus will arrive, whether it is late, or when to leave home.</div>
+    </div>
+    <div class="quick">
+      <button type="button" data-q="When will my bus arrive?">When will my bus arrive?</button>
+      <button type="button" data-q="Is it late today?">Is it late today?</button>
+      <button type="button" data-q="When should I leave home?">When should I leave home?</button>
+    </div>
+    <form class="ask" id="askForm">
+      <label for="askInput" class="sr">Your question</label>
+      <input type="text" id="askInput" placeholder="Type your question" autocomplete="off">
+      <button class="primary" type="submit">Ask</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Report today's bus</h2>
+    <div class="feedback">
+      <div>
+        <label for="actual">How late was the bus? Use a negative number if it was early.</label>
+        <input type="number" id="actual" value="0" min="-30" max="90">
+      </div>
+      <button class="primary" type="button" id="addBtn">Send report</button>
+    </div>
+    <p class="note">Reports are anonymous. Only the number of minutes is saved.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Recent delays</h2>
+    <div class="bars" id="bars" aria-label="Recent delays in minutes"></div>
+    <p class="note" id="barsNote"></p>
+  </section>
+
+  <section class="panel how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Delay reports are stored in a Supabase database.</li>
+      <li>The model averages recent reports, giving newer ones more weight, and adds the result to the scheduled time.</li>
+      <li>The chatbot answers the student in plain language.</li>
+      <li>Every new report updates the prediction for everyone. That is the feedback loop.</li>
+    </ol>
+    <p class="note">The chatbot is rule-based to keep the prototype simple. A full version would add live GPS and a language model.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
